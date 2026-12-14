@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPC Enterprise Knowledge Retrieval System</title>
+<meta name="claude:search" content="A working prototype of an enterprise knowledge retrieval system for State Properties Corporation. Search policies, procedures, guidelines, and forms in English, Tagalog, or Taglish, explore a knowledge graph of related documents, and manage content by role. Green and gold admin portal, similar to an intranet document search.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--green:#1a5a50;--green2:#134238;--gold:#c9a22c;--bg:#eef2ef;--surf:#fff;--ink:#14231f;--mute:#5b6d67;--line:#d3ddd8;--chip:#e3ece8;--tint:#f6ecc9;--eg:#9bb5ab;--dep:#14231f;--focus:#8a6a00;--red:#a33a2a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a17;--surf:#162420;--ink:#e6efeb;--mute:#93a8a1;--line:#2a3d37;--chip:#1f332d;--tint:#3a3112;--eg:#4f6c62;--dep:#e6efeb;--focus:#e5c24f;--red:#f0907f}}
+:root[data-theme="dark"]{--bg:#0e1a17;--surf:#162420;--ink:#e6efeb;--mute:#93a8a1;--line:#2a3d37;--chip:#1f332d;--tint:#3a3112;--eg:#4f6c62;--dep:#e6efeb;--focus:#e5c24f;--red:#f0907f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,h3,.ff{font-family:Archivo,system-ui,sans-serif}h1{font-size:27px;margin:0 0 4px}h3{font-size:15px;margin:16px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--green);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center}.logo{background:#fff;border-radius:10px;padding:4px;display:flex}
+.brand b{font:800 15px/1.15 Archivo}nav{display:flex;flex-direction:column;gap:3px}
+nav button{background:none;border:0;color:#fff;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;opacity:.88}
+nav button[aria-current=page]{background:var(--gold);color:#14231f;font-weight:600;opacity:1}
+.me{margin-top:auto;background:var(--green2);border-radius:10px;padding:12px;font-size:13px}.me small{display:block;opacity:.8}
+.me button{background:none;border:0;color:var(--gold);padding:6px 0 0;cursor:pointer;font-weight:600}
+main{padding:26px 30px;min-width:0}.sub{color:var(--mute);margin:0 0 16px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:9px;padding:10px 18px;font-weight:600;cursor:pointer}.btn:hover{background:var(--green2)}
+.btn.alt{background:var(--chip);color:var(--ink)}.btn.sm{padding:5px 10px;font-size:13px;border-radius:7px}.btn.red{background:var(--red);color:#fff}
+.search{display:flex;gap:8px}.search input{flex:1;padding:13px 15px;border-radius:10px;border:2px solid var(--line);background:var(--surf);font-size:16px}.search input:focus{border-color:var(--green)}
+.hint{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:12.5px;color:var(--mute)}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:3px 11px;font-size:12.5px;cursor:pointer}.chip:hover{border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select,input,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surf);max-width:100%}
+.notice{background:var(--tint);border-radius:9px;padding:9px 13px;margin:10px 0;font-size:13.5px}.notice.err{background:color-mix(in srgb,var(--red) 18%,var(--surf))}
+.meta{font-size:13px;color:var(--mute);margin:8px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}.card h2{font-size:19px;margin:6px 0}
+.tag{display:inline-block;font:600 11.5px Archivo;padding:2px 9px;border-radius:99px;background:var(--chip)}
+.tag.Policy{background:#1a5a50;color:#fff}.tag.Procedure{background:#2c7d6e;color:#fff}.tag.Guideline{background:#c9a22c;color:#14231f}.tag.Form{background:#8fa89f;color:#14231f}.tag.Department{background:var(--dep);color:var(--bg)}
+.tag.Archived{background:var(--chip);color:var(--mute)}.tag.Active{background:#d7eadf;color:#1a5a50}
+.badge{display:inline-block;background:var(--chip);border-radius:8px;padding:4px 10px;font-size:12.5px;margin:6px 0}
+.rel{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surf)}
+.rel button.lk{all:unset;cursor:pointer;font-weight:600}.rel button.lk:hover{text-decoration:underline}.rel small{display:block;color:var(--mute)}
+.rt{font:600 10.5px Archivo;background:var(--chip);padding:3px 7px;border-radius:6px;white-space:nowrap;display:inline-block}
+svg.graph{width:100%;height:auto;display:block}.gn{cursor:pointer}.gn:hover circle,.gn:hover rect{stroke:var(--gold);stroke-width:3}
+.gl{font:600 10px "Public Sans";fill:var(--ink);paint-order:stroke;stroke:var(--surf);stroke-width:3px;pointer-events:none}.el{font:600 8.5px "Public Sans";fill:var(--mute);paint-order:stroke;stroke:var(--surf);stroke-width:3px;text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 12px Archivo;color:var(--mute)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}.form label{font-size:12px;color:var(--mute);display:grid;gap:3px}.form .full{grid-column:1/-1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.stats .card{flex:1;min-width:130px;margin:0;padding:12px}.stats b{font:800 22px Archivo;display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:var(--surf);border-left:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;overflow:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
+.drawer dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px}.drawer dt{color:var(--mute)}.drawer dd{margin:0;font-weight:500;word-break:break-word}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green2);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.toast.on{opacity:1}
+.login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}.lp{background:var(--green);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center;gap:18px}.lp h1{font-size:38px;line-height:1.1}.lp li{margin:4px 0}
+.lc{display:flex;align-items:center;justify-content:center;padding:30px}.lc form{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:32px;width:min(420px,100%);display:grid;gap:14px}
+.lc label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.pass{pointer-events:none}
+@media (max-width:900px){.app,.login{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center}nav{flex-direction:row;flex-wrap:wrap}.me{margin:0}.cols{grid-template-columns:1fr}main{padding:18px 14px}.lp{padding:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div><div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="spc_proto_v2",PRE={Policy:"POL",Procedure:"PRC",Guideline:"GDL",Form:"FRM"},COL={Policy:"#1a5a50",Procedure:"#2c7d6e",Guideline:"#c9a22c",Form:"#8fa89f"};
+const REL=["GOVERNS","REQUIRES_FORM","REFERENCES","SUPERSEDES"];
+function seed(){
+ const D=[["EXEC","Executive Management","Office of the President and Management Committee","Corporate Governance Charter|Policy|POL-001|v2.0|2026-01-05|Governance,charter,board;Delegation of Authority Matrix|Guideline|GDL-001|v1.3|2026-01-05|Authority,approval limits,signatory;Capital Expenditure Approval Policy|Policy|POL-002|v1.1|2026-02-02|Finance,capex,budget,approval"],
+ ["HR","Human Resources","Leave, attendance, payroll, and compensation","Employee Leave and Attendance Policy|Policy|POL-001|v3.0|2026-01-15|Attendance,leave,vacation,sick,absence,late,undertime;Payroll and Compensation Guidelines|Guideline|GDL-001|v1.8|2025-11-10|Compensation,payroll,salary,pay,deductions;Leave Application Form|Form|FRM-001|v2.0|2026-01-15|Forms,leave,application;Overtime Authorization Form|Form|FRM-002|v1.2|2025-11-10|Forms,overtime,authorization,extra hours"],
+ ["ACCT","Accounting","Reimbursement, disbursement, liquidation, and tax","Cash Advance and Reimbursement Policy|Policy|POL-001|v1.6|2026-03-10|Disbursement,cash advance,reimbursement,expense;Check Disbursement Procedure|Procedure|PRC-001|v1.2|2025-07-20|Disbursement,check,payment,voucher;Liquidation Report Form|Form|FRM-001|v1.3|2026-03-10|Forms,liquidation,report,receipts;Tax Withholding Guidelines|Guideline|GDL-001|v1.0|2026-01-12|Tax,withholding,bir"],
+ ["PURCH","Purchasing","Vendor accreditation, bidding, and procurement","Vendor Accreditation Policy|Policy|POL-001|v1.4|2025-09-12|Vendor,supplier,accreditation;Procurement and Bidding Procedure|Procedure|PRC-001|v2.0|2026-02-01|Procurement,purchasing,bidding,buy,canvass,equipment;Purchase Requisition Form (PRF)|Form|FRM-001|v1.5|2026-02-01|Forms,purchase,requisition,prf,equipment;Canvass Sheet Form|Form|FRM-002|v1.1|2026-02-01|Forms,canvass,quotation,price comparison"],
+ ["LEGAL","Legal and Litigation","Contracts, land titles, and legal templates","Contract Review and Execution Policy|Policy|POL-001|v2.3|2025-12-05|Contracts,contract,review,execution,agreement;Land Title Verification Procedure|Procedure|PRC-001|v1.5|2025-12-05|Land,title,verification,tct,property;Deed of Absolute Sale Template|Form|FRM-001|v1.2|2025-12-05|Forms,deed,sale,template;Non-Disclosure Agreement (NDA) Request Form|Form|FRM-002|v1.0|2026-01-08|Forms,nda,confidentiality,non-disclosure"],
+ ["PM","Property Management","Unit turnover, HOA coordination, and tenant permits","HOA Coordination Policy|Policy|POL-001|v1.2|2026-01-20|Community,hoa,homeowners,association;Unit Turnover and Inspection Guidelines|Guideline|GDL-001|v2.1|2026-01-20|Turnover,unit,inspection,handover,punch list;Move-In Clearance Form|Form|FRM-001|v1.0|2026-01-20|Forms,move-in,clearance,tenant;Tenant Work Permit Form|Form|FRM-002|v1.1|2026-01-20|Forms,work permit,renovation,tenant"],
+ ["MIS","MIS","IT assets, system access, and incident reporting","IT Asset Issuance Policy|Policy|POL-001|v1.4|2025-10-01|IT assets,laptop,computer,equipment,issuance;System Access and Password Guidelines|Guideline|GDL-001|v1.2|2025-10-01|Access,password,account,security;User Access Request Form|Form|FRM-001|v1.1|2025-10-01|Forms,access,request,account;IT Incident Report Form|Form|FRM-002|v1.0|2025-10-01|Forms,incident,report,lost,damaged"]];
+ const docs=[];D.forEach(d=>d[3].split(";").forEach(s=>{const r=s.split("|"),kw=r[5].split(","),id="SPC-"+d[0]+"-"+r[2];docs.push({id,code:id,type:r[1],title:r[0],dept:d[0],ver:r[3],date:r[4],status:"Active",cat:kw[0],kw:kw.slice(1).join(","),sum:r[1]+" of "+d[1]+" covering "+kw.slice(1,3).join(" and ")+".",file:"/simulated/"+d[0].toLowerCase()+"/"+id+".pdf"})}));
+ docs.push({id:"SPC-HR-POL-001-OLD",code:"SPC-HR-POL-001",type:"Policy",title:"Employee Leave Policy (2023)",dept:"HR",ver:"v2.1",date:"2023-03-01",status:"Archived",cat:"Leave",kw:"leave",sum:"Superseded version of the leave policy.",file:"/simulated/hr/SPC-HR-POL-001-v2.1.pdf"});
+ const E="EXEC-POL-001>GOVERNS>EXEC-GDL-001;EXEC-POL-001>REFERENCES>HR-POL-001;EXEC-POL-002>REFERENCES>PURCH-PRC-001;HR-POL-001>GOVERNS>HR-GDL-001;HR-POL-001>REQUIRES_FORM>HR-FRM-001;HR-POL-001>REQUIRES_FORM>HR-FRM-002;HR-POL-001>SUPERSEDES>HR-POL-001-OLD;ACCT-POL-001>GOVERNS>ACCT-PRC-001;ACCT-POL-001>GOVERNS>ACCT-GDL-001;ACCT-POL-001>REQUIRES_FORM>ACCT-FRM-001;ACCT-POL-001>REFERENCES>HR-GDL-001;PURCH-POL-001>GOVERNS>PURCH-PRC-001;PURCH-PRC-001>REQUIRES_FORM>PURCH-FRM-001;PURCH-PRC-001>REQUIRES_FORM>PURCH-FRM-002;PURCH-PRC-001>REFERENCES>LEGAL-POL-001;LEGAL-POL-001>GOVERNS>LEGAL-PRC-001;LEGAL-POL-001>REQUIRES_FORM>LEGAL-FRM-002;LEGAL-PRC-001>REQUIRES_FORM>LEGAL-FRM-001;PM-POL-001>GOVERNS>PM-GDL-001;PM-POL-001>REQUIRES_FORM>PM-FRM-001;PM-POL-001>REQUIRES_FORM>PM-FRM-002;PM-POL-001>REFERENCES>LEGAL-POL-001;MIS-POL-001>GOVERNS>MIS-GDL-001;MIS-POL-001>REQUIRES_FORM>MIS-FRM-001;MIS-POL-001>REQUIRES_FORM>MIS-FRM-002;MIS-POL-001>REFERENCES>HR-POL-001";
+ const S="sahod,sweldo,payday,payslip=HR-GDL-001=Tagalog;bakasyon,absent,file ng leave,leave=HR-POL-001=Tagalog;overtime,ot=HR-FRM-002=Taglish;bili,order=PURCH-PRC-001=Tagalog;canvass=PURCH-FRM-002=Taglish;supplier=PURCH-POL-001=English;titulo,deed=LEGAL-PRC-001=Tagalog;kontrata=LEGAL-POL-001=Tagalog;laptop,computer=MIS-POL-001=Taglish;password=MIS-GDL-001=English;reimburse,liquidation=ACCT-POL-001=English";
+ return{docs,edges:E.split(";").map(x=>{const p=x.split(">");return{a:"SPC-"+p[0],rel:p[1],b:"SPC-"+p[2]}}),
+ syn:S.split(";").map((x,i)=>{const p=x.split("=");return{id:i,terms:p[0].split(","),targets:["SPC-"+p[1]],lang:p[2],scope:"All"}}),
+ depts:D.map((d,i)=>({id:"D-0"+(i+1),code:d[0],name:d[1],desc:d[2]})),
+ users:[["superadmin01","Super Admin 01","super","ALL"],["hr.admin01","HR Admin 01","admin","HR"],["purch.admin01","Purchasing Admin 01","admin","PURCH"],["emp01","EMP-01","emp","HR"],["emp02","EMP-02","emp","ACCT"]].map(u=>({user:u[0],name:u[1],role:u[2],dept:u[3],active:true}))}}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!DB)DB=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const S={user:null,view:"search",q:"",fd:"",ft:"",open:null,edit:null,conf:null,err:"",gd:"",gr:{GOVERNS:1,REQUIRES_FORM:1,REFERENCES:1},tests:null};
+const byId=id=>DB.docs.find(d=>d.id===id),dn=c=>(DB.depts.find(d=>d.code===c)||{name:c}).name,act=()=>DB.docs.filter(d=>d.status==="Active");
+const isSup=()=>S.user.role==="super",isAdm=()=>S.user.role!=="emp",canEd=d=>isSup()||(S.user.role==="admin"&&S.user.dept===d.dept);
+const RN={super:"Super Admin",admin:"Admin",emp:"Employee"};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2400)}
+// ---------- retrieval pipeline (Chapter 3: normalize > stop-words > synonym mapping > seed match > BFS traversal > ranking)
+const STOP=new Set("the a an of to for do i what how is are and or in on with my me ano ang ng sa at na ay mga ba po paano mag bagong para ako ko kailangan need can where which when".split(" "));
+const TYPEW={policy:"Policy",policies:"Policy",procedure:"Procedure",procedures:"Procedure",guideline:"Guideline",guidelines:"Guideline",form:"Form",forms:"Form"};
+const words=s=>s.toLowerCase().split(/[^a-z0-9ñ]+/).filter(Boolean),hit=(w,t)=>w===t||(t.length>=4&&w.startsWith(t));
+const nbrs=id=>DB.edges.filter(e=>e.a===id||e.b===id).map(e=>({e,to:e.a===id?e.b:e.a})).filter(x=>{const d=byId(x.to);return d&&d.status==="Active"});
+const why=e=>{const a=byId(e.a).title,b=byId(e.b).title;return{GOVERNS:a+" governs "+b,REQUIRES_FORM:b+" is the required form under "+a,REFERENCES:a+" references "+b,SUPERSEDES:a+" supersedes "+b}[e.rel]};
+function search(q){
+ const t0=performance.now();q=(q||"").trim();
+ if(q.length<2)return{err:"Enter at least 2 characters to search.",ms:0};
+ const n=q.toLowerCase().replace(/[^a-z0-9ñ\s-]/g," ").replace(/\s+/g," ").trim();
+ if(!n)return{err:"Your search has no letters or numbers. Try a keyword like “leave” or “sahod”.",ms:0};
+ const toks=n.split(" ").filter(w=>w&&!STOP.has(w)),types=new Set(toks.filter(w=>TYPEW[w]).map(w=>TYPEW[w])),kws=toks.filter(w=>!TYPEW[w]),maps=[],boost={};
+ DB.syn.forEach(s=>s.terms.forEach(t=>{if((" "+n+" ").includes(" "+t+" ")){maps.push({term:t,targets:s.targets});s.targets.forEach(id=>boost[id]=(boost[id]||0)+6)}}));
+ const sc=act().map(d=>{const tw=words(d.title),kw=words(d.kw+" "+d.cat),dw=words(d.dept+" "+dn(d.dept));let s=0;kws.forEach(t=>{if(tw.some(w=>hit(w,t)))s+=3;else if(kw.some(w=>hit(w,t)))s+=2;if(dw.includes(t))s+=1});if(s>0&&types.has(d.type))s+=1;return{d,s:s+(boost[d.id]||0)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ if(!sc.length)return{none:1,maps,toks,ms:performance.now()-t0};
+ const mx=sc[0].s,seeds=sc.filter(x=>x.s>=Math.max(2,.45*mx)).slice(0,3),seen={},conn=[];
+ seeds.forEach(x=>seen[x.d.id]={hop:0});
+ seeds.forEach(x=>{let fr=[{id:x.d.id,via:null}];for(let h=1;h<=2;h++){const nx=[];fr.forEach(f=>nbrs(f.id).forEach(n2=>{if(seen[n2.to])return;const r=x.s/mx*(h===1?.7:.45);seen[n2.to]={hop:h};conn.push({d:byId(n2.to),hop:h,rel:n2.e.rel,rel_e:n2.e,via:f.via,rank:r,from:x.d.id});nx.push({id:n2.to,via:byId(f.id).title})}));fr=nx}});
+ conn.sort((a,b)=>b.rank-a.rank);
+ const depts=[...new Set(seeds.map(x=>x.d.dept))];
+ return{seeds:seeds.map(x=>({d:x.d,rel:Math.round(x.s/mx*100)})),conn,depts,maps,toks,ms:performance.now()-t0}}
+// ---------- graph drawing
+function gsvg(nodes,edges,W,H,label,elab){
+ const P={};nodes.forEach(n=>P[n.id]=n);
+ let s=`<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+ edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.dash?"var(--line)":"var(--eg)"}" stroke-width="${e.dash?1.2:2.4}"${e.dash?' stroke-dasharray="4 3"':""}/>`});
+ if(elab)edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(a&&b)s+=`<text class="el" x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+3}">${e.dash?"BELONGS_TO":e.rel}</text>`});
+ nodes.forEach(n=>{const st=n.seed?"var(--ink)":n.sel?"var(--gold)":"var(--surf)",sw=n.seed||n.sel?3:1.5,f=n.dep?"var(--dep)":COL[n.type];
+  s+=`<g class="gn" data-act="${n.dep?"dept":"open"}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.title)}"><title>${esc(n.title)}</title>`+(n.dep?`<rect x="${n.x-n.r}" y="${n.y-n.r}" width="${n.r*2}" height="${n.r*2}" rx="5" style="fill:${f}" stroke="${st}" stroke-width="${sw}"/>`:`<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${f}" stroke="${st}" stroke-width="${sw}"/>`);
+  if(n.lab!==false){const t=n.title.length>26?n.title.slice(0,25)+"…":n.title;s+=`<text class="gl" x="${n.x}" y="${n.y+n.r+12}" text-anchor="middle">${esc(t)}</text>`}s+="</g>"});
+ return s+"</svg>"}
+const legend=`<div class="legend">${["Policy","Procedure","Guideline","Form"].map(k=>`<span><i style="background:${COL[k]}"></i>${k}</span>`).join("")}<span><i style="background:var(--dep)"></i>Department</span></div>`;
+function resultGraph(r){
+ const cx=290,cy=210,nodes=[],ids=new Set(),add=(o)=>{if(!ids.has(o.id)){ids.add(o.id);nodes.push(o)}};
+ r.seeds.forEach((x,i)=>{const a=i/r.seeds.length*6.283-1.57,rr=r.seeds.length>1?42:0;add({id:x.d.id,title:x.d.title,type:x.d.type,x:cx+rr*Math.cos(a),y:cy+rr*Math.sin(a),r:15,seed:1})});
+ const ring=(list,R,off)=>list.forEach((o,i)=>{const a=i/list.length*6.283+off;o.x=cx+R*1.35*Math.cos(a);o.y=cy+R*Math.sin(a);add(o)});
+ const h1=r.conn.filter(c=>c.hop===1).slice(0,9).map(c=>({id:c.d.id,title:c.d.title,type:c.d.type,r:10})).concat(r.depts.map(c=>({id:c,title:dn(c),dep:1,r:11})));
+ ring(h1,100,-1.2);ring(r.conn.filter(c=>c.hop===2).slice(0,8).map(c=>({id:c.d.id,title:c.d.title,type:c.d.type,r:8})),180,-.4);
+ const ed=DB.edges.filter(e=>ids.has(e.a)&&ids.has(e.b)).map(e=>({a:e.a,b:e.b,rel:e.rel}));
+ r.seeds.forEach(x=>ed.push({a:x.d.id,b:x.d.dept,dash:1}));
+ return gsvg(nodes,ed,580,420,"Relationship graph of search results",1)+legend+`<div class="meta">Black outline = seed match. Select a node to open its source reference.</div>`}
+function fullGraph(){
+ const hubs=DB.depts.filter(d=>!S.gd||d.code===S.gd),nodes=[],ed=[],ids=new Set();
+ hubs.forEach((d,i)=>{const a=i/hubs.length*6.283-1.57,hx=380+(hubs.length>1?290:0)*Math.cos(a),hy=280+(hubs.length>1?200:0)*Math.sin(a);nodes.push({id:d.code,title:d.name,dep:1,x:hx,y:hy,r:14});
+  const ds=act().filter(x=>x.dept===d.code);ds.forEach((x,j)=>{const b=a+(j-(ds.length-1)/2)*.42,rr=hubs.length>1?64:150;ids.add(x.id);nodes.push({id:x.id,title:x.title,type:x.type,x:hx+rr*Math.cos(b),y:hy+rr*Math.sin(b),r:8,lab:hubs.length===1,sel:S.open===x.id});ed.push({a:d.code,b:x.id,dash:1})})});
+ DB.edges.forEach(e=>{if(S.gr[e.rel]&&ids.has(e.a)&&ids.has(e.b))ed.push({a:e.a,b:e.b,rel:e.rel})});
+ return gsvg(nodes,ed,760,560,"Full knowledge graph",0)}
+// ---------- views
+const logo=w=>`<span class="logo"><svg width="${w}" height="${w*.77}" viewBox="0 0 130 100"><g stroke-linejoin="round" stroke-width="8">${[[26,"#0f3b34"],[16,"#c9a22c"],[10,"#1a5a50"],[0,"#c9a22c"]].map(a=>`<polygon points="${[[10,50],[50,10],[90,50],[50,90]].map(p=>(p[0]+a[0])+","+p[1]).join(" ")}" fill="${a[1]}" stroke="${a[1]}"/>`).join("")}</g><polygon points="50,42 74,42 62,31" fill="#1a5a50"/><polygon points="50,58 74,58 62,69" fill="#1a5a50"/><text transform="translate(26 62) rotate(-45)" font-family="Archivo" font-weight="800" font-size="13" fill="#1a5a50">STATE</text></svg></span>`;
+function vLogin(){return`<div class="login"><div class="lp">${logo(90)}<div class="ff" style="color:var(--gold);font-weight:700">State Properties Corporation</div><h1>Enterprise Knowledge Retrieval System</h1><p style="font-size:17px;opacity:.9;max-width:480px">Find any policy, procedure, or form and see everything connected to it.</p><ul><li>Search in English, Tagalog, or Taglish</li><li>See related forms and policies in one view</li><li>Every result shows its source reference</li></ul></div>
+ <div class="lc"><form id="lf"><h2 class="ff" style="margin:0;font-size:26px">Sign in</h2><label>Username<input name="u" autocomplete="username"></label><label>Password<input name="p" type="password" autocomplete="current-password"></label>${S.err?`<div class="notice err">${esc(S.err)}</div>`:""}<button class="btn">Sign in</button>
+ <div class="meta">Prototype with simulated data only. Demo password for all accounts: spc2026</div><div class="row">${DB.users.map(u=>`<button type="button" class="chip" data-act="demo" data-id="${u.user}">${u.user}</button>`).join("")}</div></form></div></div>`}
+function nav(){const n=[["search","Search"],["graph","Knowledge graph"],["docs","All documents"]];if(isAdm())n.push(["manage","Manage content"],["tests","System tests"]);if(isSup())n.push(["syn","Synonym mapping"],["users","Users and roles"],["depts","Departments"]);return n}
+function shell(body){return`<div class="app"><aside><div class="brand">${logo(46)}<b>SPC Knowledge<br>Retrieval</b></div><nav aria-label="Main">${nav().map(n=>`<button data-act="nav" data-id="${n[0]}"${S.view===n[0]?' aria-current="page"':""}>${n[1]}</button>`).join("")}</nav><div class="me"><b>${esc(S.user.name)}</b><small>${RN[S.user.role]} · ${S.user.dept==="ALL"?"All departments":esc(dn(S.user.dept))}</small><button data-act="logout">Sign out</button></div></aside><main>${body}</main></div>${S.open?drawer(byId(S.open)):""}`}
+const tag=t=>`<span class="tag ${t}">${t}</span>`;
+function docCard(x,seed){const d=x.d||x;return`<div class="card">${tag(d.type)} <span class="meta">${esc(dn(d.dept))}${seed?" · Seed match · Relevance "+x.rel+"%":""}</span><h2>${esc(d.title)}</h2><div>${esc(d.sum)}</div><div class="badge"><b>Source</b> ${esc(d.code)} · ${d.ver} · Effective ${d.date}</div><div class="row"><button class="btn sm" data-act="open" data-id="${d.id}">View source reference</button>${d.type==="Form"?`<button class="btn alt sm" data-act="dl" data-id="${d.id}">Download form</button>`:""}</div></div>`}
+function selects(){return`<div class="row"><label>Department <select id="fd"><option value="">All</option>${DB.depts.map(d=>`<option value="${d.code}"${S.fd===d.code?" selected":""}>${esc(d.name)}</option>`).join("")}</select></label><label>Type <select id="ft"><option value="">All</option>${Object.keys(PRE).map(t=>`<option${S.ft===t?" selected":""}>${t}</option>`).join("")}</select></label></div>`}
+function vSearch(){
+ let h=`<h1>Search policies, procedures, and forms</h1><p class="sub">Search in English, Tagalog, or Taglish. Results include related documents and their sources.</p><form class="search" id="sf"><input id="q" value="${esc(S.q)}" aria-label="Search documents" placeholder="Try “Ano ang policy sa sahod at overtime?”" autocomplete="off"><button class="btn">Search</button></form><div class="hint">Try: ${["sahod","bakasyon","Ano ang policy sa sahod at overtime?","Paano mag-request ng bagong laptop sa MIS?","Purchase Requisition Form","kontrata"].map(x=>`<button class="chip" data-act="q" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`+selects();
+ if(S.q==="")return h+`<div class="card meta">Type a question or pick an example to see related policies, forms, and source references.</div>`;
+ const r=search(S.q);
+ if(r.err)return h+`<div class="notice err">${esc(r.err)}</div>`;
+ if(r.none)return h+`<div class="card"><b>No documents matched “${esc(S.q)}”.</b><div class="meta">Try different keywords, or ask an Admin to add your term to Synonym Mapping. Searched in ${r.ms.toFixed(1)} ms.</div></div>`;
+ const f=x=>(!S.fd||x.dept===S.fd)&&(!S.ft||x.type===S.ft),sd=r.seeds.filter(x=>f(x.d)),cn=r.conn.filter(x=>f(x.d));
+ h+=(r.maps.length?`<div class="notice">Synonym Mapping: ${r.maps.map(m=>`“${esc(m.term)}” → ${esc(byId(m.targets[0]).title)}`).join(" · ")}</div>`:"")+`<div class="meta">${sd.length} seed match${sd.length===1?"":"es"} · ${cn.length} connected documents · ${r.ms.toFixed(1)} ms · Archived and superseded versions are hidden</div>`;
+ const rows=cn.map(x=>`<div class="rel"><div><button class="lk" data-act="open" data-id="${x.d.id}">${esc(x.d.title)}</button> ${tag(x.d.type)}<small>${esc(why(x.rel_e))}${x.via?" (via "+esc(x.via)+")":""} · ${esc(x.d.code)}</small></div><div style="text-align:right"><span class="rt">${x.rel}</span><small>${x.hop} hop${x.hop>1?"s":""} · ${Math.round(x.rank*100)}%</small></div></div>`).join("");
+ const dr=r.depts.map(c=>`<div class="rel"><div><button class="lk" data-act="dept" data-id="${c}">${esc(dn(c))}</button> ${tag("Department")}<small>Seed documents belong to this department</small></div><span class="rt">BELONGS_TO</span></div>`).join("");
+ return h+`<div class="cols"><div>${sd.map(x=>docCard(x,1)).join("")||'<div class="meta">No seed matches for the selected filters.</div>'}<h3>Connected documents</h3>${rows||'<div class="meta">None for these filters.</div>'}${dr}</div><div class="card"><h3 style="margin-top:0">Relationship graph</h3>${resultGraph(r)}</div></div>`}
+function drawer(d){const out=DB.edges.filter(e=>e.a===d.id||e.b===d.id);return`<div class="drawer" role="dialog" aria-label="Source reference"><div class="row" style="justify-content:space-between"><h2 class="ff" style="margin:0">Source reference</h2><button class="btn alt sm" data-act="close">Close</button></div><p style="font-weight:600;color:var(--green)">${esc(d.title)}</p><dl><dt>Document code</dt><dd>${esc(d.code)}</dd><dt>Type</dt><dd>${d.type}</dd><dt>Department</dt><dd>${esc(dn(d.dept))}</dd><dt>Category</dt><dd>${esc(d.cat)}</dd><dt>Version</dt><dd>${d.ver}</dd><dt>Effective date</dt><dd>${d.date}</dd><dt>Status</dt><dd>${d.status}</dd><dt>File path</dt><dd>${esc(d.file)}</dd></dl><p class="meta">${esc(d.sum)}</p><h3>Relationships (${out.length})</h3>${out.map(e=>{const o=byId(e.a===d.id?e.b:e.a);return`<div class="rel"><div><button class="lk" data-act="open" data-id="${o.id}">${esc(o.title)}</button><small>${esc(why(e))}</small></div><span class="rt">${e.rel}</span></div>`}).join("")||'<div class="meta">No relationships yet.</div>'}<div class="row"><button class="btn sm" data-act="copy" data-id="${d.id}">Copy citation</button>${d.type==="Form"&&d.status==="Active"?`<button class="btn alt sm" data-act="dl" data-id="${d.id}">Download form</button>`:""}</div></div>`}
+function vGraph(){return`<h1>Knowledge graph</h1><p class="sub">Departments, documents, and their relationships. Select a node to inspect it.</p><div class="row"><label>Department <select id="gd"><option value="">All departments</option>${DB.depts.map(d=>`<option value="${d.code}"${S.gd===d.code?" selected":""}>${esc(d.name)}</option>`).join("")}</select></label>${["GOVERNS","REQUIRES_FORM","REFERENCES"].map(r=>`<label><input type="checkbox" data-act="gr" data-id="${r}"${S.gr[r]?" checked":""}> ${r}</label>`).join(" ")}</div><div class="card">${fullGraph()}${legend}<div class="meta">Dashed lines are BELONGS_TO links. Hover a node for its title.</div></div>`}
+function vDocs(){const l=act().filter(d=>(!S.fd||d.dept===S.fd)&&(!S.ft||d.type===S.ft));return`<h1>All documents</h1><p class="sub">${act().length} active documents. All records are simulated.</p>${selects()}<div class="card wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Department</th><th>Code</th><th>Version</th><th>Effective</th></tr></thead><tbody>${l.map(d=>`<tr><td><button class="lk" style="all:unset;cursor:pointer;font-weight:600" data-act="open" data-id="${d.id}">${esc(d.title)}</button></td><td>${tag(d.type)}</td><td>${esc(dn(d.dept))}</td><td>${esc(d.code)}</td><td>${d.ver}</td><td>${d.date}</td></tr>`).join("")}</tbody></table></div>`}
+function validEdge(a,rel,b){if(!a||!b)return"Choose both documents.";if(a.id===b.id)return"A document cannot link to itself.";if(DB.edges.some(e=>e.a===a.id&&e.b===b.id&&e.rel===rel))return"That relationship already exists.";
+ if(rel==="GOVERNS"&&!(a.type==="Policy"&&["Procedure","Guideline"].includes(b.type)))return"GOVERNS must connect a Policy to a Procedure or Guideline.";
+ if(rel==="REQUIRES_FORM"&&!(["Policy","Procedure"].includes(a.type)&&b.type==="Form"))return"REQUIRES_FORM must connect a Policy or Procedure to a Form.";
+ if(rel==="REFERENCES"&&a.dept===b.dept)return"REFERENCES must connect documents from different departments.";
+ if(rel==="SUPERSEDES"&&!(a.type===b.type&&a.dept===b.dept))return"SUPERSEDES must connect two documents of the same type and department.";
+ if(!canEd(a))return"You can only add relationships from documents in your own department.";return null}
+function vManage(){const mine=DB.docs.filter(canEd),e=S.edit?byId(S.edit):null,opt=l=>l.map(d=>`<option value="${d.id}">${esc(d.title)} (${esc(d.code)})</option>`).join("");
+ return`<h1>Manage content</h1><p class="sub">${isSup()?"You can manage every department.":"You can manage "+esc(dn(S.user.dept))+" documents only."}</p><div class="stats"><div class="card"><b>${mine.filter(d=>d.status==="Active").length}</b>active documents</div><div class="card"><b>${DB.edges.length}</b>relationships</div><div class="card"><b>${DB.syn.length}</b>synonym entries</div></div>
+ <div class="cols"><div><div class="card"><h3 style="margin-top:0">${e?"Edit document":"Add document"}</h3><form id="${e?"ef":"af"}" class="form">${e?`<div class="full"><b>${esc(e.code)}</b> · ${e.type}</div>`:`<label>Type<select name="type">${Object.keys(PRE).map(t=>`<option>${t}</option>`).join("")}</select></label><label>Department<select name="dept"${isSup()?"":" disabled"}>${DB.depts.filter(d=>isSup()||d.code===S.user.dept).map(d=>`<option value="${d.code}">${esc(d.name)}</option>`).join("")}</select></label>`}<label class="full">Title<input name="title" required value="${e?esc(e.title):""}"></label><label>Category<input name="cat" value="${e?esc(e.cat):""}"></label><label>Keywords (comma-separated)<input name="kw" value="${e?esc(e.kw):""}"></label><label>Version<input name="ver" value="${e?e.ver:"v1.0"}"></label><label>Effective date<input name="date" type="date" value="${e?e.date:"2026-01-05"}"></label><label class="full">Summary<input name="sum" value="${e?esc(e.sum):""}"></label><div class="full row"><button class="btn">${e?"Save changes":"Add document"}</button>${e?`<button type="button" class="btn alt" data-act="cancel">Cancel</button>`:""}</div></form></div>
+ <div class="card"><h3 style="margin-top:0">Link documents</h3><form id="kf" class="form"><label class="full">From<select name="a">${opt(mine.filter(d=>d.status==="Active"))}</select></label><label>Relationship<select name="rel">${REL.map(r=>`<option>${r}</option>`).join("")}</select></label><label class="full">To<select name="b">${opt(act())}</select></label><div class="full"><button class="btn">Add relationship</button></div></form></div></div>
+ <div class="card wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Code</th><th>Status</th><th></th></tr></thead><tbody>${mine.map(d=>`<tr><td>${esc(d.title)}</td><td>${tag(d.type)}</td><td>${esc(d.code)}<br><small>${d.ver}</small></td><td>${tag(d.status)}</td><td><button class="btn alt sm" data-act="edit" data-id="${d.id}">Edit</button> ${d.status==="Active"?(S.conf===d.id?`<button class="btn red sm" data-act="arch" data-id="${d.id}">Confirm archive</button>`:`<button class="btn alt sm" data-act="arch" data-id="${d.id}">Archive</button>`):`<button class="btn alt sm" data-act="restore" data-id="${d.id}">Restore</button>`}</td></tr>`).join("")}</tbody></table></div></div>
+ <h3>Relationships you can remove</h3><div class="card wrap"><table><tbody>${DB.edges.map((x,i)=>({x,i})).filter(o=>byId(o.x.a)&&canEd(byId(o.x.a))).map(o=>`<tr><td>${esc(why(o.x))}</td><td><span class="rt">${o.x.rel}</span></td><td><button class="btn alt sm" data-act="dele" data-id="${o.i}">Remove</button></td></tr>`).join("")}</tbody></table></div>`}
+function vSyn(){return`<h1>Synonym mapping</h1><p class="sub">Maps Tagalog, Taglish, and alternative English terms to documents. Changes apply to search immediately.</p><div class="card"><form id="yf" class="form"><label class="full">Terms (comma-separated)<input name="t" placeholder="e.g. 13th month, bonus" required></label><label class="full">Target document<select name="d">${act().map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("")}</select></label><label>Language<select name="l"><option>Tagalog</option><option>Taglish</option><option>English</option></select></label><div><button class="btn">Add synonym</button></div></form></div><div class="card wrap"><table><thead><tr><th>Terms</th><th>Language</th><th>Maps to</th><th></th></tr></thead><tbody>${DB.syn.map(s=>`<tr><td>${esc(s.terms.join(", "))}</td><td>${s.lang}</td><td>${esc(s.targets.map(t=>byId(t)?byId(t).title:t).join("; "))}</td><td><button class="btn alt sm" data-act="dels" data-id="${s.id}">Delete</button></td></tr>`).join("")}</tbody></table></div>`}
+function vUsers(){return`<h1>Users and roles</h1><p class="sub">Role-Based Access Control: Super Admin, Admin, and Employee.</p><div class="card wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.user}</td><td><select data-act="role" data-id="${u.user}"><option value="super"${u.role==="super"?" selected":""}>Super Admin</option><option value="admin"${u.role==="admin"?" selected":""}>Admin</option><option value="emp"${u.role==="emp"?" selected":""}>Employee</option></select></td><td>${u.dept==="ALL"?"All":esc(dn(u.dept))}</td><td><button class="btn alt sm" data-act="tog" data-id="${u.user}">${u.active?"Active · Deactivate":"Inactive · Activate"}</button></td></tr>`).join("")}</tbody></table></div><button class="btn alt" data-act="reset">Reset all demo data</button>`}
+function vDepts(){return`<h1>Departments</h1><p class="sub">Department nodes used by BELONGS_TO links and admin scope.</p><div class="card"><form id="df" class="form"><label>Code<input name="c" required placeholder="e.g. SALES"></label><label>Name<input name="n" required></label><label class="full">Description<input name="d"></label><div><button class="btn">Add department</button></div></form></div><div class="card wrap"><table><thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Description</th><th>Active docs</th></tr></thead><tbody>${DB.depts.map(d=>`<tr><td>${d.id}</td><td>${d.code}</td><td>${esc(d.name)}</td><td>${esc(d.desc)}</td><td>${act().filter(x=>x.dept===d.code).length}</td></tr>`).join("")}</tbody></table></div>`}
+const TESTS=[["Tier 1","Leave Application Form","HR-FRM-001,HR-POL-001"],["Tier 1","Purchase Requisition Form","PURCH-FRM-001,PURCH-PRC-001"],["Tier 2","sahod","HR-GDL-001,HR-POL-001"],["Tier 2","bakasyon","HR-POL-001,HR-FRM-001"],["Tier 2","kontrata","LEGAL-POL-001,LEGAL-FRM-002"],["Tier 3","Ano ang policy sa sahod at overtime?","HR-GDL-001,HR-FRM-002,HR-POL-001"],["Tier 3","Paano mag-request ng bagong laptop sa MIS?","MIS-POL-001,MIS-FRM-001"],["Tier 3","canvass sa supplier","PURCH-FRM-002,PURCH-POL-001,PURCH-PRC-001"]];
+function runTests(){const res=TESTS.map(t=>{const exp=t[2].split(",").map(x=>"SPC-"+x),r=search(t[1]),ids=r.seeds?r.seeds.map(x=>x.d.id).concat(r.conn.map(x=>x.d.id)):[],f=exp.filter(x=>ids.includes(x)).length;return{tier:t[0],q:t[1],exp:exp.length,f,acc:f/exp.length*100,ms:r.ms}});
+ const rel=[["Empty query",""],["Symbols only","!!!"],["Unknown term","xyzzy"]].map(c=>{let ok=false;try{const r=search(c[1]);ok=!!(r.err||r.none)}catch(e){}return{n:c[0],ok}});
+ S.tests={res,rel,acc:res.reduce((a,b)=>a+b.acc,0)/res.length,ms:res.reduce((a,b)=>a+b.ms,0)/res.length}}
+function vTests(){const t=S.tests;return`<h1>System tests</h1><p class="sub">Runs defined test cases against the live retrieval pipeline. Accuracy = relevant documents returned ÷ relevant documents expected. Time = query execution to result list, in ms.</p><button class="btn" data-act="run">Run all tests</button>`+(t?`<div class="stats"><div class="card"><b>${t.acc.toFixed(1)}%</b>mean retrieval accuracy</div><div class="card"><b>${t.ms.toFixed(2)} ms</b>mean response time</div><div class="card"><b>${t.rel.filter(x=>x.ok).length}/${t.rel.length}</b>edge cases handled</div></div><div class="card wrap"><table><thead><tr><th>Tier</th><th>Query</th><th>Found</th><th>Accuracy</th><th>Time</th></tr></thead><tbody>${t.res.map(r=>`<tr><td>${r.tier}</td><td>${esc(r.q)}</td><td>${r.f}/${r.exp}</td><td>${r.acc.toFixed(0)}%</td><td>${r.ms.toFixed(2)} ms</td></tr>`).join("")}</tbody></table></div><div class="card wrap"><table><thead><tr><th>Reliability check</th><th>Result</th></tr></thead><tbody>${t.rel.map(r=>`<tr><td>${r.n}</td><td>${r.ok?"Handled without error":"Failed"}</td></tr>`).join("")}</tbody></table></div>`:"")}
+const VIEWS={search:vSearch,graph:vGraph,docs:vDocs,manage:vManage,tests:vTests,syn:vSyn,users:vUsers,depts:vDepts},NEED={manage:1,tests:1,syn:2,users:2,depts:2};
+function render(){const f=document.activeElement&&document.activeElement.id,pos=f==="q"?document.activeElement.selectionStart:0;
+ if(!S.user){$("#root").innerHTML=vLogin();return}
+ const n=NEED[S.view];if((n===1&&!isAdm())||(n===2&&!isSup()))S.view="search";
+ $("#root").innerHTML=shell(VIEWS[S.view]());if(f==="q"){const q=$("#q");if(q){q.focus();q.setSelectionRange(pos,pos)}}}
+// ---------- events
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+ if(a==="demo"){const u=DB.users.find(x=>x.user===id);login(u.user,"spc2026")}
+ else if(a==="nav"){S.view=id;S.open=null;S.edit=null;render()}
+ else if(a==="logout"){S.user=null;S.open=null;S.err="";render()}
+ else if(a==="q"){S.q=t.dataset.v;S.view="search";render()}
+ else if(a==="open"){S.open=id;render()}else if(a==="close"){S.open=null;render()}
+ else if(a==="dept"){S.fd=id;S.view="docs";S.open=null;render()}
+ else if(a==="dl"){toast("Downloading "+byId(id).code+".pdf (simulated)")}
+ else if(a==="copy"){const d=byId(id),c=d.title+", "+d.code+", "+d.ver+", "+dn(d.dept);try{navigator.clipboard.writeText(c)}catch(x){}toast("Citation copied")}
+ else if(a==="gr"){S.gr[id]=t.checked?1:0;render()}
+ else if(a==="edit"){S.edit=id;render()}else if(a==="cancel"){S.edit=null;render()}
+ else if(a==="arch"){const d=byId(id);if(!canEd(d))return toast("Not permitted");if(S.conf!==id){S.conf=id;render();return}S.conf=null;d.status="Archived";save();toast("Archived. It is now hidden from search.");render()}
+ else if(a==="restore"){const d=byId(id);if(!canEd(d))return toast("Not permitted");d.status="Active";save();toast("Restored");render()}
+ else if(a==="dele"){const x=DB.edges[+id];if(!x||!canEd(byId(x.a)))return toast("Not permitted");DB.edges.splice(+id,1);save();toast("Relationship removed");render()}
+ else if(a==="dels"){if(!isSup())return;DB.syn=DB.syn.filter(s=>String(s.id)!==id);save();render()}
+ else if(a==="tog"){if(!isSup())return;const u=DB.users.find(x=>x.user===id);if(u.user===S.user.user)return toast("You cannot deactivate your own account");u.active=!u.active;save();render()}
+ else if(a==="run"){runTests();render()}
+ else if(a==="reset"){if(!isSup())return;DB=seed();save();S.tests=null;toast("Demo data reset");render()}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="fd"){S.fd=t.value;render()}else if(t.id==="ft"){S.ft=t.value;render()}else if(t.id==="gd"){S.gd=t.value;render()}
+ else if(t.dataset.act==="gr"){S.gr[t.dataset.id]=t.checked?1:0;render()}
+ else if(t.dataset.act==="role"&&isSup()){DB.users.find(x=>x.user===t.dataset.id).role=t.value;save();toast("Role updated")}});
+function login(u,p){const x=DB.users.find(y=>y.user===(u||"").trim());if(!u||!p){S.err="Enter your username and password.";return render()}if(!x||p!=="spc2026"){S.err="Incorrect username or password.";return render()}if(!x.active){S.err="This account is inactive. Contact a Super Admin.";return render()}S.user=x;S.err="";S.view="search";render()}
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,fd=new FormData(f),id=f.id;
+ if(id==="lf")login(fd.get("u"),fd.get("p"));
+ else if(id==="sf"){S.q=$("#q").value;render()}
+ else if(id==="af"){const type=fd.get("type"),dept=isSup()?fd.get("dept"):S.user.dept;if(!isSup()&&dept!==S.user.dept)return toast("Not permitted");let n=DB.docs.filter(d=>d.dept===dept&&d.type===type).length+1,code;do{code="SPC-"+dept+"-"+PRE[type]+"-"+String(n++).padStart(3,"0")}while(byId(code));
+  const kw=fd.get("kw");DB.docs.push({id:code,code,type,title:fd.get("title").trim(),dept,ver:fd.get("ver"),date:fd.get("date"),status:"Active",cat:fd.get("cat")||"General",kw,sum:fd.get("sum")||type+" of "+dn(dept)+".",file:"/simulated/"+dept.toLowerCase()+"/"+code+".pdf"});save();toast("Added "+code+". It is searchable now.");render()}
+ else if(id==="ef"){const d=byId(S.edit);if(!canEd(d))return toast("Not permitted");Object.assign(d,{title:fd.get("title").trim(),cat:fd.get("cat"),kw:fd.get("kw"),ver:fd.get("ver"),date:fd.get("date"),sum:fd.get("sum")});S.edit=null;save();toast("Changes saved");render()}
+ else if(id==="kf"){const a=byId(fd.get("a")),b=byId(fd.get("b")),rel=fd.get("rel"),err=validEdge(a,rel,b);if(err)return toast(err);DB.edges.push({a:a.id,rel,b:b.id});save();toast("Relationship added");render()}
+ else if(id==="yf"){if(!isSup())return;const terms=fd.get("t").toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);if(!terms.length)return toast("Enter at least one term");DB.syn.push({id:Date.now(),terms,targets:[fd.get("d")],lang:fd.get("l"),scope:"All"});save();toast("Synonym added");render()}
+ else if(id==="df"){if(!isSup())return;const c=fd.get("c").trim().toUpperCase();if(DB.depts.some(d=>d.code===c))return toast("That code already exists");DB.depts.push({id:"D-0"+(DB.depts.length+1),code:c,name:fd.get("n"),desc:fd.get("d")});save();toast("Department added");render()}});
+render();
+</script>
+</body>
+</html>
